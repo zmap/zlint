@@ -23,7 +23,7 @@ import (
 func init() {
 	lint.RegisterCertificateLint(&lint.CertificateLint{
 		LintMetadata: lint.LintMetadata{
-			Name:          "w_ct_sct_mozilla_log_policy_unsatisfied",
+			Name:          "n_ct_sct_mozilla_log_policy_unsatisfied",
 			Description:   "Embedded SCTs must satisfy Firefox's CT policy using the configured CT log list",
 			Citation:      "https://wiki.mozilla.org/SecurityEngineering/Certificate_Transparency",
 			Source:        lint.MozillaRootStorePolicy,

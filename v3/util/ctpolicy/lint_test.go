@@ -78,9 +78,9 @@ func TestLintExecute(t *testing.T) {
 		want   lint.LintStatus
 	}{
 		{"two operators passes", ctpolicy.Config{LogListPath: path}, subscriberCert(sctFor(1), sctFor(2)), lint.Pass},
-		{"one SCT warns", ctpolicy.Config{LogListPath: path}, subscriberCert(sctFor(1)), lint.Warn},
+		{"one SCT warns", ctpolicy.Config{LogListPath: path}, subscriberCert(sctFor(1)), lint.Notice},
 		{"same operator passes without cap", ctpolicy.Config{LogListPath: path}, subscriberCert(sctFor(1), sctFor(3)), lint.Pass},
-		{"same operator warns with cap", ctpolicy.Config{LogListPath: path, CapSCTsPerOperator: true}, subscriberCert(sctFor(1), sctFor(3)), lint.Warn},
+		{"same operator warns with cap", ctpolicy.Config{LogListPath: path, CapSCTsPerOperator: true}, subscriberCert(sctFor(1), sctFor(3)), lint.Notice},
 		{"unreadable log list is fatal", ctpolicy.Config{LogListPath: filepath.Join(t.TempDir(), "missing.json")}, subscriberCert(sctFor(1), sctFor(2)), lint.Fatal},
 	}
 	for _, tc := range tests {
@@ -113,10 +113,10 @@ func TestLogListIsCachedAcrossLintInstances(t *testing.T) {
 
 func TestLintsRegisteredAndConfigurable(t *testing.T) {
 	names := []string{
-		"w_ct_sct_apple_log_policy_unsatisfied",
-		"w_ct_sct_chrome_log_policy_unsatisfied",
-		"w_ct_sct_mozilla_log_policy_unsatisfied",
-		"w_ct_sct_android_log_policy_unsatisfied",
+		"n_ct_sct_apple_log_policy_unsatisfied",
+		"n_ct_sct_chrome_log_policy_unsatisfied",
+		"n_ct_sct_mozilla_log_policy_unsatisfied",
+		"n_ct_sct_android_log_policy_unsatisfied",
 	}
 	path := writeLogList(t)
 	for _, name := range names {
@@ -146,7 +146,7 @@ func TestLintsRegisteredAndConfigurable(t *testing.T) {
 
 func TestAppleCapConfigured(t *testing.T) {
 	path := writeLogList(t)
-	name := "w_ct_sct_apple_log_policy_unsatisfied"
+	name := "n_ct_sct_apple_log_policy_unsatisfied"
 	cfg, err := lint.NewConfigFromString("[" + name + "]\nlog_list_path = '" + path + "'\ncap_scts_per_operator = true\n")
 	if err != nil {
 		t.Fatal(err)
@@ -155,7 +155,7 @@ func TestAppleCapConfigured(t *testing.T) {
 	if err := cfg.MaybeConfigure(instance, name); err != nil {
 		t.Fatal(err)
 	}
-	if got := instance.Execute(subscriberCert(sctFor(1), sctFor(3))); got.Status != lint.Warn {
+	if got := instance.Execute(subscriberCert(sctFor(1), sctFor(3))); got.Status != lint.Notice {
 		t.Errorf("same-operator SCTs must warn when cap_scts_per_operator is set, got %v", got.Status)
 	}
 }

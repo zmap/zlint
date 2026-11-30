@@ -80,5 +80,7 @@ func (l *Lint) Execute(c *x509.Certificate) *lint.LintResult {
 	if result.Satisfied {
 		return &lint.LintResult{Status: lint.Pass}
 	}
-	return &lint.LintResult{Status: lint.Warn, Details: result.String()}
+	// A Notice and not a Warn: SCTs delivered by OCSP stapling or a TLS extension are invisible to
+	// a lint that sees only the certificate, so an unsatisfied result is not deterministic.
+	return &lint.LintResult{Status: lint.Notice, Details: result.String()}
 }

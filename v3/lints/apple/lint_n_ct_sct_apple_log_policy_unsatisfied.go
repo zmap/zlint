@@ -12,7 +12,7 @@
  * permissions and limitations under the License.
  */
 
-package community
+package apple
 
 import (
 	"github.com/zmap/zlint/v3/lint"
@@ -23,12 +23,12 @@ import (
 func init() {
 	lint.RegisterCertificateLint(&lint.CertificateLint{
 		LintMetadata: lint.LintMetadata{
-			Name:          "w_ct_sct_android_log_policy_unsatisfied",
-			Description:   "Embedded SCTs must satisfy Android's CT policy using the configured Android CT log list in the Google v3 format",
-			Citation:      "https://developer.android.com/privacy-and-security/certificate-transparency-policy",
-			Source:        lint.Community,
-			EffectiveDate: util.ChromeCTPolicyDate,
+			Name:          "n_ct_sct_apple_log_policy_unsatisfied",
+			Description:   "Embedded SCTs must satisfy Apple's CT policy using the configured Apple CT log list. The per-operator maximum on Apple's policy page is only checked when cap_scts_per_operator is set",
+			Citation:      "https://support.apple.com/en-us/103214",
+			Source:        lint.AppleRootStorePolicy,
+			EffectiveDate: util.AppleCTPolicyDate,
 		},
-		Lint: func() lint.LintInterface { return &ctpolicy.Lint{Policy: ctpolicy.Chrome} },
+		Lint: func() lint.LintInterface { return &ctpolicy.Lint{Policy: ctpolicy.Apple} },
 	})
 }

@@ -12,7 +12,7 @@
  * permissions and limitations under the License.
  */
 
-package chrome
+package community
 
 import (
 	"github.com/zmap/zlint/v3/lint"
@@ -23,10 +23,10 @@ import (
 func init() {
 	lint.RegisterCertificateLint(&lint.CertificateLint{
 		LintMetadata: lint.LintMetadata{
-			Name:          "w_ct_sct_chrome_log_policy_unsatisfied",
-			Description:   "Embedded SCTs must satisfy Chrome's CT policy using the configured Chrome CT log list (also applies to Brave on desktop and Android)",
-			Citation:      "https://googlechrome.github.io/CertificateTransparency/ct_policy.html",
-			Source:        lint.ChromeRootStorePolicy,
+			Name:          "n_ct_sct_android_log_policy_unsatisfied",
+			Description:   "Embedded SCTs must satisfy Android's CT policy using the configured Android CT log list in the Google v3 format",
+			Citation:      "https://developer.android.com/privacy-and-security/certificate-transparency-policy",
+			Source:        lint.Community,
 			EffectiveDate: util.ChromeCTPolicyDate,
 		},
 		Lint: func() lint.LintInterface { return &ctpolicy.Lint{Policy: ctpolicy.Chrome} },
