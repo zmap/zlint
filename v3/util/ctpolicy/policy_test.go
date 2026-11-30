@@ -156,6 +156,24 @@ func TestLifetimeBoundaries(t *testing.T) {
 	}
 }
 
+func TestAppleFourSCTBoundary(t *testing.T) {
+	three := now(id(1), id(2), id(3))
+	at825 := &x509.Certificate{NotBefore: issued, NotAfter: issued.Add(825 * 24 * time.Hour)}
+	over825 := &x509.Certificate{NotBefore: issued, NotAfter: issued.Add(825*24*time.Hour + time.Second)}
+	for _, c := range []*x509.Certificate{at825, over825} {
+		for _, s := range three {
+			c.SignedCertificateTimestampList = append(c.SignedCertificateTimestampList,
+				&ct.SignedCertificateTimestamp{LogID: s.log, Timestamp: uint64(s.at.UnixMilli())})
+		}
+	}
+	if got := Apple.Evaluate(at825, testLogs()); !got.Satisfied {
+		t.Errorf("exactly 825 days needs three SCTs, got %s", got)
+	}
+	if got := Apple.Evaluate(over825, testLogs()); got.Satisfied {
+		t.Errorf("825 days plus one second needs four SCTs, got %s", got)
+	}
+}
+
 func TestLifetimeDays(t *testing.T) {
 	start := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	tests := []struct {
@@ -237,6 +255,8 @@ func TestParseLogListErrors(t *testing.T) {
 		"short log id":     `{"operators":[{"name":"A","logs":[{"log_id":"AAAA","state":{"usable":{"timestamp":"2026-01-01T00:00:00Z"}}}]}]}`,
 		"bad previous end": `{"operators":[{"name":"A","logs":[{"log_id":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=","previous_operators":[{"name":"X","end_time":"nope"}]}]}]}`,
 		"bad shard start":  `{"operators":[{"name":"A","logs":[{"log_id":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=","temporal_interval":{"start_inclusive":"nope"}}]}]}`,
+		"two states":       `{"operators":[{"name":"A","logs":[{"log_id":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=","state":{"usable":{"timestamp":"2026-01-01T00:00:00Z"},"retired":{"timestamp":"2026-02-01T00:00:00Z"}}}]}]}`,
+		"duplicate log id": `{"operators":[{"name":"A","logs":[{"log_id":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=","state":{"usable":{"timestamp":"2026-01-01T00:00:00Z"}}}],"tiled_logs":[{"log_id":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=","state":{"usable":{"timestamp":"2026-01-01T00:00:00Z"}}}]}]}`,
 		"bad state time":   `{"operators":[{"name":"A","logs":[{"log_id":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=","state":{"usable":{"timestamp":"nope"}}}]}]}`,
 	}
 	for name, raw := range tests {

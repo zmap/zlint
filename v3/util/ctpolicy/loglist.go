@@ -95,6 +95,9 @@ func ParseLogList(raw []byte) (LogList, error) {
 				if err != nil {
 					return nil, err
 				}
+				if _, duplicate := logs[id]; duplicate {
+					return nil, fmt.Errorf("duplicate log_id %q", l.LogID)
+				}
 				logs[id] = info
 			}
 		}
@@ -116,6 +119,9 @@ func parseLog(operator string, l rawLog) (ct.SHA256Hash, LogInfo, error) {
 		return id, LogInfo{}, fmt.Errorf("invalid log_id %q", l.LogID)
 	}
 	copy(id[:], idBytes)
+	if len(l.State) > 1 {
+		return id, LogInfo{}, fmt.Errorf("log %q has more than one state", l.Description)
+	}
 	info := LogInfo{Operator: operator}
 	for state, attrs := range l.State {
 		info.State = state

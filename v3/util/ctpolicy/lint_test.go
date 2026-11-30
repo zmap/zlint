@@ -96,6 +96,21 @@ func TestLintExecute(t *testing.T) {
 	}
 }
 
+func TestLogListIsCachedAcrossLintInstances(t *testing.T) {
+	path := writeLogList(t)
+	cfg := ctpolicy.Config{LogListPath: path}
+	c := subscriberCert(sctFor(1), sctFor(2))
+	if got := (&ctpolicy.Lint{Policy: ctpolicy.Chrome, Config: cfg}).Execute(c); got.Status != lint.Pass {
+		t.Fatalf("first run: %v %q", got.Status, got.Details)
+	}
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	if got := (&ctpolicy.Lint{Policy: ctpolicy.Chrome, Config: cfg}).Execute(c); got.Status != lint.Pass {
+		t.Errorf("a new Lint for the same path must reuse the parsed list, got %v %q", got.Status, got.Details)
+	}
+}
+
 func TestLintsRegisteredAndConfigurable(t *testing.T) {
 	names := []string{
 		"w_ct_sct_apple_log_policy_unsatisfied",

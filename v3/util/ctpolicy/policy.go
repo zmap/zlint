@@ -132,6 +132,8 @@ func (p Policy) Evaluate(c *x509.Certificate, logs LogList) Result {
 			continue
 		}
 		seen[sct.LogID] = true
+		// The operator at the time of the SCT is what each client's policy uses, so a log that
+		// changed hands keeps counting under its original operator for older SCTs.
 		perOperator[info.OperatorAt(t)]++
 		hasQualified = hasQualified || info.CurrentlyQualified()
 	}

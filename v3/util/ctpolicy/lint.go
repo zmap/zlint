@@ -36,10 +36,24 @@ type Config struct {
 type Lint struct {
 	Policy Policy
 	Config Config
+}
 
+type cachedLogList struct {
 	once sync.Once
 	logs LogList
 	err  error
+}
+
+// logListCache holds parsed log lists by path. zlint builds a new Lint for every certificate,
+// so the cache has to outlive the instance or the file would be re-read and re-parsed each time.
+// A list is loaded once per path for the life of the process, including a load failure.
+var logListCache sync.Map
+
+func loadCachedLogList(path string) (LogList, error) {
+	entry, _ := logListCache.LoadOrStore(path, &cachedLogList{})
+	cached := entry.(*cachedLogList)
+	cached.once.Do(func() { cached.logs, cached.err = LoadLogList(path) })
+	return cached.logs, cached.err
 }
 
 // Configure implements lint.Configurable.
@@ -54,15 +68,15 @@ func (l *Lint) CheckApplies(c *x509.Certificate) bool {
 
 // Execute evaluates the certificate's embedded SCTs.
 func (l *Lint) Execute(c *x509.Certificate) *lint.LintResult {
-	l.once.Do(func() { l.logs, l.err = LoadLogList(l.Config.LogListPath) })
-	if l.err != nil {
-		return &lint.LintResult{Status: lint.Fatal, Details: "unable to load CT log list: " + l.err.Error()}
+	logs, err := loadCachedLogList(l.Config.LogListPath)
+	if err != nil {
+		return &lint.LintResult{Status: lint.Fatal, Details: "unable to load CT log list: " + err.Error()}
 	}
 	policy := l.Policy
 	if l.Config.CapSCTsPerOperator {
 		policy.CapSCTsPerOperator = true
 	}
-	result := policy.Evaluate(c, l.logs)
+	result := policy.Evaluate(c, logs)
 	if result.Satisfied {
 		return &lint.LintResult{Status: lint.Pass}
 	}
