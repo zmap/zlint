@@ -38,16 +38,12 @@ var (
 		x509.SHA1WithRSA:   true,
 		x509.DSAWithSHA1:   true,
 		x509.ECDSAWithSHA1: true,
-		// The BRs v2.1.2 allow the use of RSA-PSS as a signature scheme, see 
-		// 7.1.3.2.1 RSA 
-		// The Mozilla root program policy v2.9 allow RSA-PSS as a signature 
-		// scheme, see 5.1.1 RSA
+		// RSASSA-PSS is allowed by BRs section 7.1.3.2.1 and by section 5.1.1
+		// of the Mozilla Root Store Policy. Its parameter encoding is checked
+		// separately by e_mp_rsassa-pss_parameters_encoding_in_signature_algorithm_correct.
 		x509.SHA256WithRSAPSS: true,
 		x509.SHA384WithRSAPSS: true,
-		x509.SHA512WithRSAPSS: true,		
-	}
-	// currently no warnings
-	warnSigAlgs = map[x509.SignatureAlgorithm]bool{
+		x509.SHA512WithRSAPSS: true,
 	}
 )
 
@@ -75,14 +71,8 @@ func (l *signatureAlgorithmNotSupported) CheckApplies(c *x509.Certificate) bool 
 }
 
 func (l *signatureAlgorithmNotSupported) Execute(c *x509.Certificate) *lint.LintResult {
-	sigAlg := c.SignatureAlgorithm
-	status := lint.Error
-	if passSigAlgs[sigAlg] {
-		status = lint.Pass
-	} else if warnSigAlgs[sigAlg] {
-		status = lint.Warn
+	if passSigAlgs[c.SignatureAlgorithm] {
+		return &lint.LintResult{Status: lint.Pass}
 	}
-	return &lint.LintResult{
-		Status: status,
-	}
+	return &lint.LintResult{Status: lint.Error}
 }
