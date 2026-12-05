@@ -336,6 +336,9 @@
     "e_ca_crl_sign_not_set": {
       "ErrCount": 1
     },
+    "e_ca_ecdsa_p256_key_not_allowed": {
+      "ErrCount": 131
+    },
     "e_ca_is_ca": {},
     "e_ca_key_cert_sign_not_set": {
       "ErrCount": 1
