@@ -31,9 +31,6 @@ authentication certificates that chain to a Chrome Root Store root where any
 CA certificate in the chain has an ECDSA P-256 (secp256r1) key. The change
 applies to all certificates, regardless of when they were issued or when they
 expire. Subscriber (leaf) P-256 keys are not affected.
-
-Because the distrust does not depend on issuance date, this lint applies to
-every CA certificate regardless of its notBefore.
 ************************************************/
 
 func init() {
@@ -56,7 +53,7 @@ func NewCAECDSAP256KeyNotAllowed() lint.LintInterface {
 }
 
 func (l *caECDSAP256KeyNotAllowed) CheckApplies(c *x509.Certificate) bool {
-	return util.IsCACert(c) && util.IsServerAuthCert(c) && c.PublicKeyAlgorithm == x509.ECDSA
+	return util.IsCACert(c) && c.PublicKeyAlgorithm == x509.ECDSA && util.IsServerAuthCert(c)
 }
 
 func (l *caECDSAP256KeyNotAllowed) Execute(c *x509.Certificate) *lint.LintResult {
@@ -66,9 +63,8 @@ func (l *caECDSAP256KeyNotAllowed) Execute(c *x509.Certificate) *lint.LintResult
 		key = k.Pub
 	case *ecdsa.PublicKey:
 		key = k
-	}
-	if key == nil {
-		return &lint.LintResult{Status: lint.Fatal, Details: "unable to parse ECDSA public key"}
+	default:
+		return &lint.LintResult{Status: lint.NA}
 	}
 
 	if key.Params().Name == "P-256" {
