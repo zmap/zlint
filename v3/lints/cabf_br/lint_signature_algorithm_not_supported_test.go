@@ -39,9 +39,9 @@ func TestSignatureAlgorithmSHA1Supported(t *testing.T) {
 	}
 }
 
-func TestSignatureAlgorithmRSAPSSWarn(t *testing.T) {
+func TestSignatureAlgorithmRSAPSSSupported(t *testing.T) {
 	inputPath := "sha256WithRSAPSSSignatureAlgorithm.pem"
-	expected := lint.Warn
+	expected := lint.Pass
 	out := test.TestLint("e_signature_algorithm_not_supported", inputPath)
 	if out.Status != expected {
 		t.Errorf("%s: expected %s, got %s", inputPath, expected, out.Status)
