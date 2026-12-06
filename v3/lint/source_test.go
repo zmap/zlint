@@ -60,3 +60,25 @@ func TestLintSourceMarshal(t *testing.T) {
 		t.Fatalf("expected Source to be %q after bad unmarshal, got %q\n", UnknownLintSource, throwAway.Source)
 	}
 }
+
+// TestLintSourceFromString tests that FromString accepts every source that
+// UnmarshalJSON accepts, so that -includeSources and -excludeSources know them.
+func TestLintSourceFromString(t *testing.T) {
+	sources := []LintSource{
+		RFC3279, RFC5280, RFC5480, RFC5891, RFC6960, RFC6962, RFC8813, RFC9881,
+		CABFBaselineRequirements, CABFCSBaselineRequirements, CABFSMIMEBaselineRequirements,
+		CABFEVGuidelines, MozillaRootStorePolicy, AppleRootStorePolicy, ChromeRootStorePolicy,
+		Community, EtsiEsi,
+	}
+	for _, want := range sources {
+		var fromJSON LintSource
+		if err := json.Unmarshal([]byte(fmt.Sprintf("%q", want)), &fromJSON); err != nil {
+			t.Fatalf("UnmarshalJSON(%q): %v", want, err)
+		}
+		var got LintSource
+		got.FromString(string(want))
+		if got != want {
+			t.Errorf("FromString(%q) = %q, want %q", want, got, want)
+		}
+	}
+}
