@@ -64,7 +64,7 @@ func NewMBVSubjectAttributes() lint.LintInterface {
 }
 
 func (l *mbvSubjectAttributes) CheckApplies(c *x509.Certificate) bool {
-	return util.IsMailboxValidatedCertificate(c)
+	return util.IsMailboxValidatedCertificate(c) && util.IsSubscriberCert(c)
 }
 
 func (l *mbvSubjectAttributes) Execute(c *x509.Certificate) *lint.LintResult {
