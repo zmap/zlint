@@ -24,6 +24,16 @@ func TestCsMaxValidityPeriod460Days(t *testing.T) {
 			ExpectedResult: lint.Error,
 		},
 		{
+			Name:           "pass - code signing certificate with validity period of exactly 460 days, notAfter included",
+			InputFilename:  "code_signing/validityPeriodExactly460Days.pem",
+			ExpectedResult: lint.Pass,
+		},
+		{
+			Name:           "fail - code signing certificate with validity period of 460 days and one second, notAfter included",
+			InputFilename:  "code_signing/validityPeriodOneSecondLongerThan460Days.pem",
+			ExpectedResult: lint.Error,
+		},
+		{
 			Name:           "NE - code signing certificate issued before March 1st, 2026",
 			InputFilename:  "code_signing/validCodeSigningCertificate.pem",
 			ExpectedResult: lint.NE,
