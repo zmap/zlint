@@ -12,6 +12,10 @@ import (
 For Code Signing Certificates issued before March 1st, 2026, the validity period MUST NOT exceed
 39 months. For Code Signing Certificates issued on or after March 1st, 2026, the validity period
 MUST NOT exceed 460 days.
+
+1.6.1 Definitions
+Validity Period: The validity period is as defined within RFC 5280, Section 4.1.2.5: the period
+of time from notBefore through notAfter, inclusive.
 */
 
 func init() {
@@ -38,10 +42,7 @@ func (l *csMaxValidityPeriodLongerThan460Days) CheckApplies(c *x509.Certificate)
 }
 
 func (l *csMaxValidityPeriodLongerThan460Days) Execute(c *x509.Certificate) *lint.LintResult {
-	// difference between notBefore and notAfter MUST not be longer than 460 days
-	maxValidity := c.NotBefore.AddDate(0, 0, 460)
-
-	if c.NotAfter.After(maxValidity) {
+	if util.GreaterThan(c, 460) {
 		return &lint.LintResult{Status: lint.Error, Details: "Code Signing certificates must have a validity period of 460 days or less"}
 	}
 
