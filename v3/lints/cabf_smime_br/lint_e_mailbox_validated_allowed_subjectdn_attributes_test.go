@@ -52,6 +52,11 @@ func TestMBVSubjectAttributes(t *testing.T) {
 			InputFilename:  "smime/organization_validated_with_matching_country.pem",
 			ExpectedResult: lint.NA,
 		},
+		{
+			Name:           "NA - certificate is a mailbox-validated subordinate CA",
+			InputFilename:  "smime/mailboxValidatedSubordinateCA.pem",
+			ExpectedResult: lint.NA,
+		},
 	}
 	for _, tc := range testCases {
 		t.Run(tc.Name, func(t *testing.T) {
