@@ -2,6 +2,40 @@ package util
 
 import "testing"
 
+func TestIsOnionV2Address(t *testing.T) {
+	testCases := []struct {
+		name string
+		want bool
+	}{
+		{"of3wk4tupf2ws33q.onion", true},
+		{"www.of3wk4tupf2ws33q.onion", true},
+		{"*.of3wk4tupf2ws33q.onion", true},
+		{"api.www.of3wk4tupf2ws33q.onion", true},
+		{"of3wk4tupf2ws33q.short.onion", false},
+		{"of3wk4tupf2ws33q.0f3wk4tupf2ws33q.onion", false},
+		{"facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion", false},
+		{"of3wk4tupf2ws33q.facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion", false},
+		{"of3wk4tupf2ws33q.notonion", false},
+		{"of3wk4tupf2ws33q.com", false},
+		{"onion", false},
+		{"", false},
+		{"of3wk4tupf2ws33.onion", false},
+		{"of3wk4tupf2ws33qq.onion", false},
+		{"0f3wk4tupf2ws33q.onion", false},
+		{"OF3WK4TUPF2WS33Q.onion", false},
+		{"of3wk4tupf2ws33q.ONION", false},
+		{"of3wk4tupf2ws33q.onion.", false},
+		{"of3wk4tupf2ws33q..onion", false},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := IsOnionV2Address(tc.name); got != tc.want {
+				t.Errorf("IsOnionV2Address(%q) = %v, want %v", tc.name, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestIsOnionV3(t *testing.T) {
 	data := []struct {
 		in   string
