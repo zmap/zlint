@@ -42,6 +42,11 @@ func TestSuperfluousKuEncoding(t *testing.T) {
 			filepath:       "keyUsageWithoutTrailingZeroes.pem",
 			expectedStatus: lint.Pass,
 		},
+		{
+			name:           "An empty keyUsage BIT STRING, DER 03 01 00, has no superfluous byte",
+			filepath:       "keyUsageEmptyBitString.pem",
+			expectedStatus: lint.Pass,
+		},
 	}
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
