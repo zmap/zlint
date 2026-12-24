@@ -45,17 +45,15 @@ func IsOnionV3Address(dnsName string) bool {
 //  2. The right most label is the .onion TLD.
 //  3. The second-to-the-right most label is a 16 character long, base32.
 func IsOnionV2Address(dnsName string) bool {
-	if !strings.HasSuffix(dnsName, "onion") {
-		return false
-	}
 	labels := strings.Split(dnsName, ".")
-	if len(labels) < 2 {
+	if len(labels) < 2 || labels[len(labels)-1] != "onion" {
 		return false
 	}
-	if len(labels[0]) != 16 {
+	address := labels[len(labels)-2]
+	if len(address) != 16 {
 		return false
 	}
-	_, err := onionBase32Encoding.DecodeString(labels[0])
+	_, err := onionBase32Encoding.DecodeString(address)
 	return err == nil
 }
 

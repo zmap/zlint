@@ -336,6 +336,9 @@
     "e_ca_crl_sign_not_set": {
       "ErrCount": 1
     },
+    "e_ca_ecdsa_p256_key_not_allowed": {
+      "ErrCount": 131
+    },
     "e_ca_is_ca": {},
     "e_ca_key_cert_sign_not_set": {
       "ErrCount": 1
@@ -377,6 +380,7 @@
       "ErrCount": 10
     },
     "e_cert_unique_identifier_version_not_2_or_3": {},
+    "e_crl_mldsa_sig_alg_params_not_absent": {},
     "e_distribution_point_incomplete": {},
     "e_dnsname_bad_character_in_label": {
       "ErrCount": 55930
@@ -553,6 +557,8 @@
     "e_key_usage_presence": {},
     "e_mailbox_address_shall_contain_an_rfc822_name": {},
     "e_mailbox_validated_enforce_subject_field_restrictions": {},
+    "e_mldsa_key_usages": {},
+    "e_mldsa_sig_alg_params_not_absent": {},
     "e_mp_authority_key_identifier_correct": {
       "ErrCount": 3637
     },
@@ -838,6 +844,7 @@
       "ErrCount": 3
     },
     "e_cabf_ecc_allowed_key_usages": {},
+    "e_sub_cert_reserved_policy_missing": {},
     "n_ca_digital_signature_not_set": {
       "NoticeCount": 1393
     },

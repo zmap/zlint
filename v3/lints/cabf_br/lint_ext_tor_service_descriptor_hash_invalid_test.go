@@ -84,3 +84,111 @@ func TestTorDescHashInvalid(t *testing.T) {
 		})
 	}
 }
+
+func TestTorDescHashOnionV2Names(t *testing.T) {
+	testCases := []struct {
+		name       string
+		dnsNames   []string
+		commonName string
+		nonEV      bool
+		isCA       bool
+		want       lint.LintStatus
+	}{
+		{
+			name:     "v2 base address",
+			dnsNames: []string{"of3wk4tupf2ws33q.onion"},
+			want:     lint.Error,
+		},
+		{
+			name:     "v2 subdomain",
+			dnsNames: []string{"www.of3wk4tupf2ws33q.onion"},
+			want:     lint.Error,
+		},
+		{
+			name:     "v2 wildcard",
+			dnsNames: []string{"*.of3wk4tupf2ws33q.onion"},
+			want:     lint.Error,
+		},
+		{
+			name:     "v2 nested subdomain",
+			dnsNames: []string{"api.www.of3wk4tupf2ws33q.onion"},
+			want:     lint.Error,
+		},
+		{
+			name:       "v2 common name",
+			dnsNames:   []string{"example.com"},
+			commonName: "www.of3wk4tupf2ws33q.onion",
+			want:       lint.Error,
+		},
+		{
+			name: "mixed v3 and v2 subdomain",
+			dnsNames: []string{
+				"facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion",
+				"www.of3wk4tupf2ws33q.onion",
+			},
+			want: lint.Error,
+		},
+		{
+			name:     "v3 address",
+			dnsNames: []string{"facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion"},
+			want:     lint.NA,
+		},
+		{
+			name:     "v3 address with v2-shaped subdomain",
+			dnsNames: []string{"of3wk4tupf2ws33q.facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion"},
+			want:     lint.NA,
+		},
+		{
+			name:     "short onion address with v2-shaped subdomain",
+			dnsNames: []string{"of3wk4tupf2ws33q.short.onion"},
+			want:     lint.NA,
+		},
+		{
+			name:     "invalid base32 address with v2-shaped subdomain",
+			dnsNames: []string{"of3wk4tupf2ws33q.0f3wk4tupf2ws33q.onion"},
+			want:     lint.NA,
+		},
+		{
+			name: "v3 address and a non-onion TLD",
+			dnsNames: []string{
+				"facebookwkhpilnemxj7asaniu7vnjjbiltxjqhye3mhbshg7kx5tfyd.onion",
+				"of3wk4tupf2ws33q.notonion",
+			},
+			want: lint.NA,
+		},
+		{
+			name:     "non-EV v2 subdomain",
+			dnsNames: []string{"www.of3wk4tupf2ws33q.onion"},
+			nonEV:    true,
+			want:     lint.NA,
+		},
+		{
+			name:     "CA v2 subdomain",
+			dnsNames: []string{"www.of3wk4tupf2ws33q.onion"},
+			isCA:     true,
+			want:     lint.NA,
+		},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			cert := test.ReadTestCert("onionSANEV.pem")
+			cert.DNSNames = tc.dnsNames
+			cert.Subject.CommonName = tc.commonName
+			cert.IsCA = tc.isCA
+			if tc.nonEV {
+				cert.PolicyIdentifiers = nil
+			}
+			result := test.TestLintCert("e_ext_tor_service_descriptor_hash_invalid", cert, lint.NewEmptyConfig())
+			if result.Status != tc.want {
+				t.Errorf("expected result %v was %v", tc.want, result.Status)
+			}
+			wantDetails := ""
+			if tc.want == lint.Error {
+				wantDetails = "certificate contained a .onion domain but is missing a TorServiceDescriptor extension (oid 2.23.140.1.31)"
+			}
+			if result.Details != wantDetails {
+				t.Errorf("expected result details %q was %q", wantDetails, result.Details)
+			}
+		})
+	}
+}
