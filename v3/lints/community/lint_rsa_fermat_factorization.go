@@ -25,7 +25,8 @@ import (
 )
 
 type fermatFactorization struct {
-	Rounds int `comment:"The number of iterations to attempt Fermat factorization. Note that when executing this lint against many (tens of thousands of certificates) that this configuration may have a profound affect on performance. For more information, please see https://fermatattack.secvuln.info/"`
+	Rounds           int `comment:"The number of iterations to attempt Fermat factorization. Note that when executing this lint against many (tens of thousands of certificates) that this configuration may have a profound affect on performance. For more information, please see https://fermatattack.secvuln.info/"`
+	MaxModulusLength int `comment:"The maximun length of the public key modulus for which this check is performed"`
 }
 
 func init() {
@@ -44,7 +45,10 @@ func init() {
 }
 
 func NewFermatFactorization() lint.LintInterface {
-	return &fermatFactorization{Rounds: 100}
+	return &fermatFactorization{
+		Rounds:           100,
+		MaxModulusLength: 16384,
+	}
 }
 
 func (l *fermatFactorization) Configure() interface{} {
@@ -52,8 +56,8 @@ func (l *fermatFactorization) Configure() interface{} {
 }
 
 func (l *fermatFactorization) CheckApplies(c *x509.Certificate) bool {
-	_, ok := c.PublicKey.(*rsa.PublicKey)
-	return ok && c.PublicKeyAlgorithm == x509.RSA
+	rsaPubKey, ok := c.PublicKey.(*rsa.PublicKey)
+	return ok && c.PublicKeyAlgorithm == x509.RSA && rsaPubKey.N.BitLen() <= l.MaxModulusLength
 }
 
 func (l *fermatFactorization) Execute(c *x509.Certificate) *lint.LintResult {

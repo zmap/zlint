@@ -99,6 +99,17 @@ func TestPassFermatFactorizationWithCert(t *testing.T) {
 	}
 }
 
+func TestSkipFermatFactorizationWithCert(t *testing.T) {
+	// With the default configuration, this lint is
+	// not applicable to a cert with a 32k-sized RSA key
+	inputPath := "rsa_fermat_factorization_32k.pem"
+	expected := lint.NA
+	out := test.TestLint("e_rsa_fermat_factorization", inputPath)
+	if out.Status != expected {
+		t.Errorf("%s: expected %s, got %s", inputPath, expected, out.Status)
+	}
+}
+
 func BenchmarkFermatFactorization_Execute(b *testing.B) {
 	//	cpu: Intel(R) Core(TM) i7-6700K CPU @ 4.00GHz
 	//	BenchmarkFermatFactorization_Execute
