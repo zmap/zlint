@@ -41,7 +41,7 @@ func init() {
 			EffectiveDate:   util.CABF_SMIME_BRs_1_0_0_Date,
 			IneffectiveDate: util.CABF_SMIME_BRs_1_0_11_Date,
 		},
-		Lint: NewInvalidSPKIAlgoId,
+		Lint: NewInvalidLegacySPKIAlgoId,
 	})
 }
 

@@ -72,27 +72,27 @@ func TestInvalidLegacySPKIAlgoId(t *testing.T) {
 		},
 		{
 			input: "smime/sm1_alg_mld44_eff1_pqf0.pem",
-			want:  lint.Pass,
+			want:  lint.Error,
 		},
 		{
 			input: "smime/sm1_alg_mld65_eff1_pqf0.pem",
-			want:  lint.Pass,
+			want:  lint.Error,
 		},
 		{
 			input: "smime/sm1_alg_mld87_eff1_pqf0.pem",
-			want:  lint.Pass,
+			want:  lint.Error,
 		},
 		{
 			input: "smime/sm1_alg_mlk512_eff1_pqf0.pem",
-			want:  lint.Pass,
+			want:  lint.Error,
 		},
 		{
 			input: "smime/sm1_alg_mlk768_eff1_pqf0.pem",
-			want:  lint.Pass,
+			want:  lint.Error,
 		},
 		{
 			input: "smime/sm1_alg_mlk1024_eff1_pqf0.pem",
-			want:  lint.Pass,
+			want:  lint.Error,
 		},
 		{
 			input: "smime/sm1_alg_mld44_eff1_pqf1.pem",
