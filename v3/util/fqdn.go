@@ -56,6 +56,9 @@ func GetAuthority(uri string) string {
 	// https://tools.ietf.org/html/rfc3986#section-3
 	// The only time an authority is present is if there is a // after the scheme.
 	firstColon := strings.Index(uri, ":")
+	if firstColon == -1 {
+		return ""
+	}
 	postScheme := uri[firstColon+1:]
 	// After the scheme, there is the hier-part, optionally followed by a query or fragment.
 	if !strings.HasPrefix(postScheme, "//") {
@@ -74,18 +77,23 @@ func GetAuthority(uri string) string {
 }
 
 func GetHost(auth string) string {
-	begin := strings.Index(auth, "@")
-	if begin == len(auth)-1 {
-		begin = -1
+	if at := strings.LastIndex(auth, "@"); at != -1 {
+		if at == len(auth)-1 {
+			return ""
+		}
+		auth = auth[at+1:]
 	}
-	end := strings.Index(auth, ":")
-	if end == -1 {
-		end = len(auth)
+	if strings.HasPrefix(auth, "[") {
+		endBracket := strings.Index(auth, "]")
+		if endBracket == -1 {
+			return ""
+		}
+		return auth[1:endBracket]
 	}
-	if end < begin {
-		return ""
+	if colon := strings.Index(auth, ":"); colon != -1 {
+		return auth[:colon]
 	}
-	return auth[begin+1 : end]
+	return auth
 }
 
 func AuthIsFQDNOrIP(auth string) bool {
