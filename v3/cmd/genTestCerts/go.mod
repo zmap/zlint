@@ -1,17 +1,17 @@
 module github.com/zmap/zlint/v3/cmd/genTestCerts
 
-go 1.25.0
+go 1.27.0
 
 replace github.com/zmap/zlint/v3 => ../../
 
 require (
-	github.com/zmap/zcrypto v0.0.0-20260514033604-a1159eb3cad9
-	github.com/zmap/zlint/v3 v3.6.8
+	github.com/zmap/zcrypto v0.0.0-20270101053410-24d1b5b0581f
+	github.com/zmap/zlint/v3 v3.7.4
 )
 
 require (
-	github.com/weppos/publicsuffix-go v0.50.4-0.20260507075217-1bd47f85b3da // indirect
-	golang.org/x/crypto v0.52.0 // indirect
-	golang.org/x/net v0.55.0 // indirect
-	golang.org/x/text v0.37.0 // indirect
+	github.com/weppos/publicsuffix-go v0.50.5-0.20261229162853-c1621e66e4ee // indirect
+	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 )
