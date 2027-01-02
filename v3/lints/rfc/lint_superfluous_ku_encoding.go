@@ -49,6 +49,14 @@ func (l *superfluousKuEncoding) CheckApplies(c *x509.Certificate) bool {
 
 func (l *superfluousKuEncoding) Execute(c *x509.Certificate) *lint.LintResult {
 	ku := util.GetExtFromCert(c, util.KeyUsageOID).Value
+	// X.690 11.2.2 NOTE 2: a BIT STRING with no 1 bits is encoded as 03 01 00,
+	// that is, length 1 and an initial (unused-bits) octet of 0 with no data
+	// octets. Its last byte is that initial octet, not a superfluous trailing
+	// byte. A keyUsage without any bit set is reported by
+	// e_ext_key_usage_without_bits.
+	if len(ku) == 3 && ku[0] == 0x03 && ku[1] == 0x01 && ku[2] == 0x00 {
+		return &lint.LintResult{Status: lint.Pass}
+	}
 	if ku[len(ku)-1] != 0 {
 		return &lint.LintResult{Status: lint.Pass}
 	}

@@ -38,6 +38,14 @@ func TestKuIncorrectEncoding(t *testing.T) {
 			lint.Pass,
 			"",
 		},
+		{
+			// The keyUsage value is 03 01 00, the DER encoding of an empty
+			// BIT STRING. The encoding is correct; that no bit is set is
+			// reported by e_ext_key_usage_without_bits.
+			"keyUsageEmptyBitString.pem",
+			lint.Pass,
+			"",
+		},
 	}
 	for _, d := range data {
 		file := d.file
